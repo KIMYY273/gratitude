@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>감사 노트</title>
+
+    <style>
+        body {
+            background: #fff8e7;
+            font-family: sans-serif;
+            max-width: 450px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        h1, footer {
+            text-align: center;
+        }
+
+        section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        button {
+            background: #f1cf80;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        a {
+            font-size: 40px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🌻 나의 감사 노트</h1>
+
+    <section>
+        <p id="date"></p>
+
+        <h3>오늘 감사했던 일은?</h3>
+
+        <textarea id="note"
+            placeholder="감사한 일을 적어 보세요."></textarea>
+
+        <button onclick="saveNote()">저장하기</button>
+    </section>
+
+    <section>
+        <h3>지난 감사 노트</h3>
+        <div id="history"></div>
+    </section>
+
+    <footer>
+        <a id="phone" href="#" onclick="return callMentor()">📞</a>
+        <p>멘토 선생님에게 연락하기</p>
+        <button onclick="setPhone()">전화번호 설정</button>
+    </footer>
+
+    <script>
+        // 오늘 날짜 표시
+        let today = new Date().toLocaleDateString("ko-KR");
+        document.getElementById("date").textContent = today;
+
+        // 저장된 감사 노트 불러오기
+        let notes = JSON.parse(
+            localStorage.getItem("notes") || "[]"
+        );
+
+        // 감사 노트 저장
+        function saveNote() {
+            let input = document.getElementById("note");
+
+            if (input.value.trim() === "") {
+                alert("감사한 일을 적어 주세요!");
+                return;
+            }
+
+            notes.unshift({
+                date: today,
+                text: input.value
+            });
+
+            localStorage.setItem(
+                "notes", JSON.stringify(notes)
+            );
+
+            input.value = "";
+            showNotes();
+        }
+
+        // 이전 기록 화면에 표시
+        function showNotes() {
+            let history = document.getElementById("history");
+            history.textContent = "";
+
+            for (let note of notes) {
+                let p = document.createElement("p");
+                p.textContent = note.date + " : " + note.text;
+                history.appendChild(p);
+            }
+
+            if (notes.length === 0) {
+                history.textContent = "아직 기록이 없어요.";
+            }
+        }
+
+        // 멘토 전화번호 설정
+        function setPhone() {
+            let number = prompt("멘토 전화번호를 입력하세요.");
+
+            if (number && /^[0-9-]+$/.test(number)) {
+                localStorage.setItem("phone", number);
+                updatePhone();
+            }
+        }
+
+        // 전화 연결
+        function updatePhone() {
+            let number = localStorage.getItem("phone");
+
+            if (number) {
+                document.getElementById("phone").href =
+                    "tel:" + number;
+            }
+        }
+
+        function callMentor() {
+            if (!localStorage.getItem("phone")) {
+                alert("전화번호를 먼저 설정해 주세요.");
+                return false;
+            }
+
+            return true;
+        }
+
+        showNotes();
+        updatePhone();
+    </script>
+
+</body>
+</html>
